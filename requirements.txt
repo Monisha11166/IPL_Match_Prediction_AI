@@ -1,0 +1,29 @@
+# ============================================================
+#  IPL Match Prediction — Python Dependencies
+#  Install with:
+#    python -m pip install --upgrade pip setuptools wheel
+#    pip install -r requirements.txt
+#  Compatible with Python 3.10 – 3.14
+# ============================================================
+
+# Web Framework
+Flask==3.0.3
+Werkzeug==3.0.3
+
+# IBM Watsonx.ai SDK
+# 1.5.14+ supports Python 3.14 and uses modern build system (no pkg_resources)
+ibm-watsonx-ai>=1.5.14
+ibm-cloud-sdk-core>=3.21.0
+
+# Environment variable management
+python-dotenv==1.0.1
+
+# HTTP utilities
+requests>=2.32.0
+urllib3>=2.2.0
+
+# Cross-origin resource sharing
+Flask-CORS==4.0.1
+
+# Development utilities
+colorama==0.4.6

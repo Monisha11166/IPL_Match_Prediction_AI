@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CricketGPT — IPL Match Prediction by IBM Watsonx.ai</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+<nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <span class="brand-icon">🏏</span>
+      <span class="brand-text">Cricket<span class="brand-accent">GPT</span></span>
+      <span class="badge-ibm ms-1">IBM Watsonx</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <!-- Status Indicator -->
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+
+      <!-- Mobile menu toggler -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas"
+              data-bs-target="#mobileNav">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ SIDEBAR ══════════════════════════════ -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span>Navigation</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#dashboard"  class="sidebar-link active" data-section="dashboard">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+    <a href="#predict"    class="sidebar-link" data-section="predict">
+      <i class="bi bi-lightning-charge-fill"></i> Match Predictor
+    </a>
+    <a href="#chat"       class="sidebar-link" data-section="chat">
+      <i class="bi bi-chat-dots-fill"></i> AI Chat
+    </a>
+    <a href="#standings"  class="sidebar-link" data-section="standings">
+      <i class="bi bi-trophy-fill"></i> Standings
+    </a>
+    <a href="#teams"      class="sidebar-link" data-section="teams">
+      <i class="bi bi-people-fill"></i> Teams
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <small class="text-muted">Powered by</small><br/>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg"
+         alt="IBM" height="18" class="ibm-logo mt-1" />
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MOBILE OFFCANVAS ═════════════════════ -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileNav">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">🏏 CricketGPT</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="sidebar-link" data-bs-dismiss="offcanvas">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a href="#predict" class="sidebar-link" data-bs-dismiss="offcanvas">
+        <i class="bi bi-lightning-charge-fill"></i> Match Predictor
+      </a>
+      <a href="#chat" class="sidebar-link" data-bs-dismiss="offcanvas">
+        <i class="bi bi-chat-dots-fill"></i> AI Chat
+      </a>
+      <a href="#standings" class="sidebar-link" data-bs-dismiss="offcanvas">
+        <i class="bi bi-trophy-fill"></i> Standings
+      </a>
+      <a href="#teams" class="sidebar-link" data-bs-dismiss="offcanvas">
+        <i class="bi bi-people-fill"></i> Teams
+      </a>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MAIN CONTENT ═════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- ─── HERO BANNER ─── -->
+  <section class="hero-banner" id="dashboard">
+    <div class="hero-bg-anim"></div>
+    <div class="container-fluid px-4">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <div class="hero-badge mb-3">
+            <i class="bi bi-stars"></i> AI-Powered Cricket Analytics
+          </div>
+          <h1 class="hero-title">
+            Predict IPL Matches<br/>
+            with <span class="text-gradient">IBM Watsonx.ai</span>
+          </h1>
+          <p class="hero-sub">
+            Get real-time win probabilities, team form analysis, player
+            comparisons, venue insights and tournament predictions — all
+            powered by IBM's Granite foundation models.
+          </p>
+          <div class="d-flex gap-3 flex-wrap">
+            <button class="btn btn-primary btn-hero" onclick="scrollToSection('predict')">
+              <i class="bi bi-lightning-charge-fill me-2"></i>Predict a Match
+            </button>
+            <button class="btn btn-outline-secondary btn-hero" onclick="scrollToSection('chat')">
+              <i class="bi bi-chat-dots-fill me-2"></i>Ask the AI
+            </button>
+          </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+          <div class="hero-visual">
+            <div class="cricket-ball-anim">🏏</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Row -->
+      <div class="row g-3 mt-4" id="quickStats">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-teams">10</div>
+            <div class="stat-label">IPL Teams</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-value">78</div>
+            <div class="stat-label">Matches Played</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-value text-gradient" id="stat-model">Granite</div>
+            <div class="stat-label">AI Model</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-value">19</div>
+            <div class="stat-label">IPL Seasons</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── MATCH PREDICTOR ─── -->
+  <section class="section-block" id="predict">
+    <div class="container-fluid px-4">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="bi bi-lightning-charge-fill text-warning me-2"></i>
+          Match Predictor
+        </h2>
+        <p class="section-sub">Select two teams and get an AI-powered match prediction</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Predictor Form -->
+        <div class="col-lg-5">
+          <div class="card glass-card">
+            <div class="card-body p-4">
+              <h5 class="card-title mb-4">
+                <i class="bi bi-sliders me-2"></i>Configure Match
+              </h5>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">🏏 Team 1</label>
+                <select class="form-select" id="team1Select">
+                  <option value="">Select Team 1…</option>
+                  {% for code, info in teams.items() %}
+                  <option value="{{ code }}">{{ info.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="vs-divider my-3">
+                <span>VS</span>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">🏏 Team 2</label>
+                <select class="form-select" id="team2Select">
+                  <option value="">Select Team 2…</option>
+                  {% for code, info in teams.items() %}
+                  <option value="{{ code }}">{{ info.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">🏟️ Venue (optional)</label>
+                <select class="form-select" id="venueSelect">
+                  <option value="">Select Venue…</option>
+                  {% for v in venues %}
+                  <option value="{{ v }}">{{ v }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold">💬 Additional Context (optional)</label>
+                <textarea class="form-control" id="contextInput" rows="2"
+                  placeholder="e.g. Key players missing, weather conditions…"></textarea>
+              </div>
+
+              <button class="btn btn-primary w-100 btn-predict" id="predictBtn"
+                      onclick="runPrediction()">
+                <i class="bi bi-stars me-2"></i>
+                Generate AI Prediction
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prediction Result -->
+        <div class="col-lg-7">
+          <div id="predictionResult" class="prediction-result-area">
+            <div class="empty-state">
+              <div class="empty-icon">🔮</div>
+              <h5>Ready to Predict</h5>
+              <p class="text-muted">Select two teams and click "Generate AI Prediction"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── AI CHAT ─── -->
+  <section class="section-block" id="chat">
+    <div class="container-fluid px-4">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="bi bi-chat-dots-fill text-primary me-2"></i>
+          AI Chat Assistant
+        </h2>
+        <p class="section-sub">Ask anything about IPL teams, players, venues, and predictions</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+          <div class="chat-container glass-card">
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+              <!-- Welcome message -->
+              <div class="chat-msg bot">
+                <div class="msg-avatar">
+                  <i class="bi bi-robot"></i>
+                </div>
+                <div class="msg-bubble">
+                  <div class="msg-content">
+                    👋 Hi! I'm <strong>CricketGPT</strong>, your AI-powered IPL analyst.<br/><br/>
+                    Ask me anything — match predictions, team form, player stats,
+                    venue analysis, or tournament standings!<br/><br/>
+                    <em>Try: "Predict CSK vs MI" or "Show me the points table"</em>
+                  </div>
+                  <div class="msg-time">Just now</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Prompts -->
+            <div class="quick-prompts" id="quickPrompts">
+              <button class="quick-btn" onclick="sendQuickMsg('Predict CSK vs MI')">
+                🏏 CSK vs MI
+              </button>
+              <button class="quick-btn" onclick="sendQuickMsg('Show IPL 2026 Season 19 standings')">
+                🏆 Standings
+              </button>
+              <button class="quick-btn" onclick="sendQuickMsg('Top batsmen in IPL 2026')">
+                🏅 Top Batsmen
+              </button>
+              <button class="quick-btn" onclick="sendQuickMsg('Best bowlers IPL 2026')">
+                🎯 Top Bowlers
+              </button>
+              <button class="quick-btn" onclick="sendQuickMsg('Tell me about Wankhede pitch')">
+                🏟️ Wankhede
+              </button>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+              <div class="chat-input-row">
+                <textarea class="chat-input" id="chatInput" rows="1"
+                  placeholder="Ask about IPL teams, players, match predictions…"
+                  onkeydown="handleChatKey(event)"></textarea>
+                <button class="btn btn-send" id="sendBtn" onclick="sendChat()">
+                  <i class="bi bi-send-fill"></i>
+                </button>
+              </div>
+              <div class="chat-footer-note">
+                <i class="bi bi-info-circle me-1"></i>
+                Powered by IBM Watsonx.ai Granite ·
+                <a href="#" onclick="clearChat(); return false;">Clear chat</a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── STANDINGS ─── -->
+  <section class="section-block" id="standings">
+    <div class="container-fluid px-4">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="bi bi-trophy-fill text-warning me-2"></i>
+          IPL 2026 — Season 19 Standings
+        </h2>
+        <p class="section-sub">IPL Season 19 group stage — RCB win their maiden title 🏆</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-xl-10">
+          <div class="card glass-card">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table standings-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Team</th>
+                      <th>P</th>
+                      <th>W</th>
+                      <th>L</th>
+                      <th>Pts</th>
+                      <th>NRR</th>
+                      <th class="d-none d-md-table-cell">Form</th>
+                    </tr>
+                  </thead>
+                  <tbody id="standingsBody">
+                    {% for row in standings %}
+                    <tr class="{% if row.pos <= 4 %}playoff-zone{% endif %}"
+                        data-team="{{ row.team }}">
+                      <td>
+                        <span class="pos-badge {% if row.pos <= 4 %}pos-playoff{% endif %}">
+                          {{ row.pos }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="team-cell">
+                          <span class="team-dot"
+                                style="background:{{ teams[row.team].color }}"></span>
+                          <span class="d-none d-sm-inline">{{ teams[row.team].name }}</span>
+                          <span class="d-inline d-sm-none fw-bold">{{ row.team }}</span>
+                        </div>
+                      </td>
+                      <td>{{ row.p }}</td>
+                      <td class="text-success fw-semibold">{{ row.w }}</td>
+                      <td class="text-danger">{{ row.l }}</td>
+                      <td class="fw-bold">{{ row.pts }}</td>
+                      <td class="{% if row.nrr.startswith('+') %}text-success{% else %}text-danger{% endif %}">
+                        {{ row.nrr }}
+                      </td>
+                      <td class="d-none d-md-table-cell">
+                        <div class="form-badges" id="form-{{ row.team }}">
+                          <!-- filled by JS -->
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <p class="text-muted small mt-2 text-center">
+            <span class="playoff-legend"></span> Top 4 qualify for Playoffs
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TEAMS ─── -->
+  <section class="section-block" id="teams">
+    <div class="container-fluid px-4">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="bi bi-people-fill text-info me-2"></i>
+          IPL Teams
+        </h2>
+        <p class="section-sub">Click any team to view detailed stats and ask the AI</p>
+      </div>
+
+      <div class="row g-3" id="teamsGrid">
+        {% for code, info in teams.items() %}
+        <div class="col-6 col-md-4 col-lg-3 col-xl-2-4">
+          <div class="team-card glass-card" onclick="viewTeam('{{ code }}')"
+               style="--team-color: {{ info.color }}">
+            <div class="team-card-inner">
+              <div class="team-badge" style="background: {{ info.color }}20;
+                           border-color: {{ info.color }}40">
+                <span class="team-abbr" style="color: {{ info.color }}">{{ code }}</span>
+              </div>
+              <div class="team-name">{{ info.name }}</div>
+              {% if info.titles > 0 %}
+              <div class="team-titles">
+                {% for i in range(info.titles) %}🏆{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════ TEAM MODAL ═══════════════════════════ -->
+<div class="modal fade" id="teamModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content glass-card border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="teamModalTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="teamModalBody">
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TOAST ════════════════════════════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="appToast" class="toast" role="alert">
+    <div class="toast-header">
+      <i class="bi bi-info-circle-fill text-primary me-2"></i>
+      <strong class="me-auto">CricketGPT</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+    </div>
+    <div class="toast-body" id="toastMsg"></div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Marked.js for markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<!-- Main App JS -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
